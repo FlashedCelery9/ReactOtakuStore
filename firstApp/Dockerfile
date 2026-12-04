@@ -5,6 +5,7 @@ COPY package*.json ./
 RUN npm ci
 
 COPY . .
+ARG VITE_API_URL=http://localhost:3000
 RUN npm run build
 
 FROM node:22-alpine AS production

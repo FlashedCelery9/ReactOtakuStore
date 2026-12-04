@@ -4,12 +4,24 @@ import LoginComponent from "../forms/AunteficationForm/Login.tsx";
 import {useContext, useState} from "react";
 import RegisterForm from "../forms/AunteficationForm/Register.tsx";
 import {AuthContext} from "../../context/AuthContext.ts";
+import { getApiErrorMessage } from "../../apiError.ts";
 
 function Header(){
     const [showComponent, setShowComponent] = useState(false);
     const [showRegisterComponent, setShowRegisterComponent] = useState(false);
+    const [logoutError, setLogoutError] = useState<string | null>(null);
     const context = useContext(AuthContext);
     if(!context) throw new Error("No auth context.");
+    const auth = context;
+
+    async function handleLogout() {
+        setLogoutError(null);
+        try {
+            await auth.logout();
+        } catch (error) {
+            setLogoutError(getApiErrorMessage(error, "Не вдалося вийти. Спробуйте ще раз."));
+        }
+    }
 
     return (
         <>
@@ -22,7 +34,20 @@ function Header(){
                         <li><a href="#contacts">Contacts</a></li>
 
                         <div className="navMenu flex w-full items-center">
-                            {context.isAuthenticated ? (<p>{context.currentUser?.email}</p>) : (
+                            {context.isLoading ? null : context.isAuthenticated ? (
+                                <>
+                                    <li><span>{context.currentUser?.email}</span></li>
+                                    <li className="ml-4 mr-4">
+                                        <button
+                                            className="hover:cursor-pointer hover:text-white"
+                                            onClick={() => void handleLogout()}
+                                        >
+                                            Logout
+                                        </button>
+                                    </li>
+                                    {logoutError && <li role="alert" className="text-sm text-rose-300">{logoutError}</li>}
+                                </>
+                            ) : (
                                 <>
                                     <li className="ml-auto">
                                         <button className="hover:cursor-pointer hover:text-white" onClick={() => setShowComponent(true)}>
